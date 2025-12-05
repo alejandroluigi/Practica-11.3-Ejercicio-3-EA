@@ -1,0 +1,40 @@
+const int ceroPin = 2; //Detector de cruce por cero
+const int potPin   = A0; // Potenciómetro
+const int triacPin = 8;  // Salida al opto-triac
+volatile bool cruceDetectado = false;
+
+//Metodo para detectar el cruce por cero
+void crucePorCero() {
+  cruceDetectado = true;
+}
+
+void setup() {
+  pinMode(ceroPin, INPUT_PULLUP);
+  pinMode(triacPin, OUTPUT);
+  digitalWrite(triacPin, LOW); //Apagado inicial del opto-triac
+
+  attachInterrupt(digitalPinToInterrupt(ceroPin), crucePorCero, FALLING);
+  Serial.begin(9600);
+}
+
+void loop() {
+
+  //Si hubo un cruce por cero, hacer el encendido y apagado del foco
+  if (cruceDetectado){
+    int lectura = analogRead(potPin); //Leer valor analogico del potenciometro
+
+    //Convertir valor del potenciometro a tiempo de retardo entre 1ms y 7.5ms
+    int retardo = map(lectura, 0, 1023, 1000, 7500);
+
+    //Esperar el tiempo al angulo
+    delayMicroseconds(retardo);
+
+    //Pulso de disparo al TRIAC
+    digitalWrite(triacPin, HIGH);
+    digitalWrite(triacPin, LOW);
+
+    //Mostrar tiempo de retardo en us
+    Serial.println(retardo);
+    cruceDetectado = false;
+  }
+}
